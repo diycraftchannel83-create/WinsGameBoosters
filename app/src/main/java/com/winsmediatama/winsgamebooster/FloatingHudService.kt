@@ -63,7 +63,7 @@ class FloatingHudService : Service() {
         }
     }
 
-    private fun startAsForeground() {
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY\n\n    private fun startAsForeground() {
         val channelId = "wins_game_hud"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
