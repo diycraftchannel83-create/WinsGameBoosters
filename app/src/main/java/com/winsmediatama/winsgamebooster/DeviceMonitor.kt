@@ -3,6 +3,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.PowerManager
+import android.view.WindowManager
 data class DeviceSnapshot(val ramUsedPercent:Int,val ramAvailableMb:Long,val thermal:String,val refreshRate:String)
 object DeviceMonitor {
  fun read(context:Context):DeviceSnapshot {
@@ -24,7 +25,9 @@ object DeviceMonitor {
     else -> "Unknown"
    }
   } else "Unsupported"
-  val hz=context.display?.refreshRate?.toInt()?.toString()?.plus(" Hz") ?: "Unknown"
+  val displayManager=context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+  @Suppress("DEPRECATION")
+  val hz=displayManager.defaultDisplay.refreshRate.toInt().toString()+" Hz"
   return DeviceSnapshot(used,info.availMem/(1024*1024),thermal,hz)
  }
 }
