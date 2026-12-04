@@ -25,7 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.launch\nimport kotlinx.coroutines.delay
 
 private val Bg = Color(0xFF070D13)
 private val Panel = Color(0xFF101B25)
@@ -39,7 +39,7 @@ fun WinsGameBoosterScreen() {
     var network by remember { mutableStateOf(NetworkSnapshot(null, null, null, "Not tested")) }
     var device by remember { mutableStateOf(DeviceMonitor.read(context)) }
     var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("Ready to play") }
+    var message by remember { mutableStateOf("Ready to play") }\n    var session by remember { mutableStateOf(GamingSessionStore.state(context)) }\n\n    LaunchedEffect(Unit) {\n        while (true) {\n            device = DeviceMonitor.read(context)\n            session = GamingSessionStore.state(context)\n            delay(1000L)\n        }\n    }\n\n    LaunchedEffect(session.isRunning) {\n        while (session.isRunning) {\n            try { network = NetworkMonitor.measure(context) } catch (_: Exception) { }\n            session = GamingSessionStore.state(context)\n            delay(10_000L)\n        }\n    }
 
     Surface(Modifier.fillMaxSize(), color = Bg) {
         Column(
@@ -148,6 +148,43 @@ fun WinsGameBoosterScreen() {
                         Icon(Icons.Default.Gamepad, null)
                         Spacer(Modifier.width(8.dp))
                         Text("LAUNCH MOBILE LEGENDS")
+                    }
+                }
+            }
+
+            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("GAMING SESSION", color = Neon, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (session.isRunning) "SESSION ACTIVE · ${GamingSessionStore.formatDuration(session.elapsedMillis)}"
+                        else "SESSION READY",
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        "Last session: ${GamingSessionStore.formatDuration(session.lastSessionMillis)}",
+                        color = Color.LightGray,
+                        fontSize = 12.sp
+                    )
+                    Button(
+                        onClick = {
+                            if (session.isRunning) {
+                                GamingSessionStore.stop(context)
+                                session = GamingSessionStore.state(context)
+                                message = "Gaming session saved"
+                            } else {
+                                GamingSessionStore.start(context)
+                                session = GamingSessionStore.state(context)
+                                message = "Gaming session started"
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (session.isRunning) Color(0xFFFF765E) else Neon,
+                            contentColor = Bg
+                        )
+                    ) {
+                        Text(if (session.isRunning) "END SESSION & SAVE" else "START GAMING SESSION")
                     }
                 }
             }
