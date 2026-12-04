@@ -210,8 +210,8 @@ fun WinsGameBoosterScreen() {
 
             Text("LIVE DIAGNOSTICS", color = Cyan, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Metric("PING", network.latencyMs?.toString()?.plus(" ms") ?: "--", Icons.Default.NetworkCheck, Modifier.weight(1f))
-                Metric("JITTER", network.jitterMs?.toString()?.plus(" ms") ?: "--", Icons.Default.NetworkCheck, Modifier.weight(1f))
+                Metric("TCP LATENCY", network.latencyMs?.toString()?.plus(" ms") ?: "--", Icons.Default.NetworkCheck, Modifier.weight(1f))
+                Metric("TCP JITTER", network.jitterMs?.toString()?.plus(" ms") ?: "--", Icons.Default.NetworkCheck, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Metric("RAM USED", device.ramUsedPercent.toString() + "%", Icons.Default.Bolt, Modifier.weight(1f))
@@ -220,7 +220,7 @@ fun WinsGameBoosterScreen() {
 
             Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("NETWORK STATUS", color = Neon, fontWeight = FontWeight.Bold)
+                    Text("NETWORK STATUS", color = Neon, fontWeight = FontWeight.Bold)\n                    Text("Cloudflare TCP connection probe · not MLBB match ping", color = Color.Gray, fontSize = 10.sp)
                     Text("Connection: " + network.connection, color = Color.White)
                     Text(
                         "TCP probe failure estimate: " + (network.lossPercent?.toString()?.plus("%") ?: "Not tested"),
