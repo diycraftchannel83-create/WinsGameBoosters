@@ -103,7 +103,7 @@ fun WinsGameBoosterScreen() {
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = Neon, contentColor = Bg)
                     ) {
-                        Text(if (busy) "CHECKING..." else "ONE TAP BOOST", fontWeight = FontWeight.Bold)
+                        Text(if (busy) "CHECKING..." else "PRE-GAME CHECK", fontWeight = FontWeight.Bold)
                     }
 
                     OutlinedButton(
