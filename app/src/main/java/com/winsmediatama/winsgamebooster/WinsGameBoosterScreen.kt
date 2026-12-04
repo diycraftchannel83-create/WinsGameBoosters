@@ -1,8 +1,15 @@
 package com.winsmediatama.winsgamebooster
-import android.content.Intent\nimport android.net.Uri\nimport android.provider.Settings\nimport android.widget.Toast\nimport android.os.Build
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Gamepad
@@ -19,87 +26,189 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-private val Bg=Color(0xFF070D13)
-private val Panel=Color(0xFF101B25)
-private val Neon=Color(0xFF45E6BD)
-private val Cyan=Color(0xFF36C9F2)
+
+private val Bg = Color(0xFF070D13)
+private val Panel = Color(0xFF101B25)
+private val Neon = Color(0xFF45E6BD)
+private val Cyan = Color(0xFF36C9F2)
+
 @Composable
 fun WinsGameBoosterScreen() {
- val context= LocalContext.current
- val scope= rememberCoroutineScope()
- var network by remember { mutableStateOf(NetworkSnapshot(null,null,null,"Not tested")) }
- var device by remember { mutableStateOf(DeviceMonitor.read(context)) }
- var busy by remember { mutableStateOf(false) }
- var message by remember { mutableStateOf("Ready to play") }
- Surface(Modifier.fillMaxSize(),color=Bg) {
-  Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)) {
-   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-    Column {
-     Text("WINS",color=Neon,fontSize=26.sp,fontWeight=FontWeight.Black,letterSpacing=4.sp)
-     Text("GAME BOOSTER",color=Color.White,fontSize=13.sp,letterSpacing=2.sp)
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var network by remember { mutableStateOf(NetworkSnapshot(null, null, null, "Not tested")) }
+    var device by remember { mutableStateOf(DeviceMonitor.read(context)) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("Ready to play") }
+
+    Surface(Modifier.fillMaxSize(), color = Bg) {
+        Column(
+            Modifier.fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text("WINS", color = Neon, fontSize = 26.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
+                    Text("GAME BOOSTER", color = Color.White, fontSize = 13.sp, letterSpacing = 2.sp)
+                }
+                AssistChip(onClick = {}, label = { Text("SYSTEM READY", color = Neon) })
+            }
+
+            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
+                Column(
+                    Modifier.fillMaxWidth().padding(18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text("GAMING PERFORMANCE", color = Neon, fontSize = 12.sp, letterSpacing = 2.sp)
+                    Text("READY TO PLAY", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Box(
+                        Modifier.size(96.dp).background(
+                            Brush.linearGradient(listOf(Neon.copy(alpha = .25f), Cyan.copy(alpha = .12f))),
+                            RoundedCornerShape(60.dp)
+                        ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Bolt, null, tint = Neon, modifier = Modifier.size(52.dp))
+                    }
+                    Text(message, color = Color.LightGray, fontSize = 11.sp)
+
+                    Button(
+                        onClick = {
+                            if (!busy) {
+                                busy = true
+                                scope.launch {
+                                    message = "Checking connection..."
+                                    try {
+                                        network = NetworkMonitor.measure(context)
+                                        device = DeviceMonitor.read(context)
+                                        message = "Diagnostics complete"
+                                    } catch (_: Exception) {
+                                        message = "Diagnostics unavailable. Check connection."
+                                    } finally {
+                                        busy = false
+                                    }
+                                }
+                            }
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Neon, contentColor = Bg)
+                    ) {
+                        Text(if (busy) "CHECKING..." else "ONE TAP BOOST", fontWeight = FontWeight.Bold)
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
+                                val settingsIntent = Intent(
+                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:" + context.packageName)
+                                )
+                                context.startActivity(settingsIntent)
+                                Toast.makeText(
+                                    context,
+                                    "Allow display over other apps, return here, then tap ENABLE FLOATING HUD again.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            } else {
+                                try {
+                                    context.startService(Intent(context, FloatingHudService::class.java))
+                                    Toast.makeText(context, "Floating HUD enabled. Tap the HUD to close it.", Toast.LENGTH_SHORT).show()
+                                } catch (_: Exception) {
+                                    Toast.makeText(context, "Unable to start Floating HUD. Reopen the app and try again.", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("ENABLE FLOATING HUD")
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            val launchIntent = context.packageManager.getLaunchIntentForPackage(GameLauncher.MLBB_PACKAGE)
+                            if (launchIntent != null) {
+                                context.startActivity(launchIntent)
+                                message = "Launching Mobile Legends..."
+                            } else {
+                                message = "Mobile Legends not found"
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Gamepad, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("LAUNCH MOBILE LEGENDS")
+                    }
+                }
+            }
+
+            Text("LIVE DIAGNOSTICS", color = Cyan, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Metric("PING", network.latencyMs?.toString()?.plus(" ms") ?: "--", Icons.Default.NetworkCheck, Modifier.weight(1f))
+                Metric("JITTER", network.jitterMs?.toString()?.plus(" ms") ?: "--", Icons.Default.NetworkCheck, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Metric("RAM USED", device.ramUsedPercent.toString() + "%", Icons.Default.Bolt, Modifier.weight(1f))
+                Metric("THERMAL", device.thermal, Icons.Default.Thermostat, Modifier.weight(1f))
+            }
+
+            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("NETWORK STATUS", color = Neon, fontWeight = FontWeight.Bold)
+                    Text("Connection: " + network.connection, color = Color.White)
+                    Text(
+                        "TCP probe failure estimate: " + (network.lossPercent?.toString()?.plus("%") ?: "Not tested"),
+                        color = Color.LightGray,
+                        fontSize = 12.sp
+                    )
+                    Text(
+                        "Available RAM: " + device.ramAvailableMb + " MB · Display: " + device.refreshRate,
+                        color = Color.LightGray,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+
+            Text(
+                "FPS: Not exposed universally for third-party apps on Android. No fabricated readings.",
+                color = Color.Gray,
+                fontSize = 10.sp
+            )
+            Text(
+                "WINS MEDIATAMA • PERFORMANCE TOOLS",
+                color = Color(0xFF607482),
+                fontSize = 10.sp,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+        }
     }
-    AssistChip(onClick={},label={Text("SYSTEM READY",color=Neon)})
-   }
-   Card(colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(22.dp)) {
-    Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp)) {
-     Text("GAMING PERFORMANCE",color=Neon,fontSize=12.sp,letterSpacing=2.sp)
-     Text("READY TO PLAY",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)
-     Box(Modifier.size(96.dp).background(Brush.linearGradient(listOf(Neon.copy(alpha=.25f),Cyan.copy(alpha=.12f))),RoundedCornerShape(60.dp)),contentAlignment=Alignment.Center) {
-      Icon(Icons.Default.Bolt,null,tint=Neon,modifier=Modifier.size(52.dp))
-     }
-     Text(message,color=Color.LightGray,fontSize=11.sp)
-     Button(onClick={
-      if(!busy) { busy=true; scope.launch {
-       message="Checking connection..."
-       network=NetworkMonitor.measure(context)
-       device=DeviceMonitor.read(context)
-       message="Diagnostics complete · no restricted system changes"
-       busy=false
-      } }
-     },enabled=!busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Neon,contentColor=Bg)) {
-      Text(if(busy) "CHECKING..." else "ONE TAP BOOST",fontWeight=FontWeight.Bold)
-     }
-     OutlinedButton(onClick={
-      val intent=context.packageManager.getLaunchIntentForPackage("com.mobile.legends")
-      if(intent!=null) { context.startActivity(intent); message="Launching Mobile Legends" }
-      else message="Mobile Legends not installed"
-     },modifier=Modifier.fillMaxWidth()) {
-      Icon(Icons.Default.Gamepad,null); Spacer(Modifier.width(8.dp)); Text("LAUNCH MOBILE LEGENDS")
-     }
-    }
-   }
-   Text("LIVE DIAGNOSTICS",color=Cyan,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
-   Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-    Metric("PING",network.latencyMs?.toString()?.plus(" ms") ?: "--",Icons.Default.NetworkCheck,Modifier.weight(1f))
-    Metric("JITTER",network.jitterMs?.toString()?.plus(" ms") ?: "--",Icons.Default.NetworkCheck,Modifier.weight(1f))
-   }
-   Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-    Metric("RAM USED",device.ramUsedPercent.toString()+"%",Icons.Default.Bolt,Modifier.weight(1f))
-    Metric("THERMAL",device.thermal,Icons.Default.Thermostat,Modifier.weight(1f))
-   }
-   Card(colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(16.dp)) {
-    Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-     Text("NETWORK STATUS",color=Neon,fontWeight=FontWeight.Bold)
-     Text("Connection: "+network.connection,color=Color.White)
-     Text("Packet loss estimate: "+(network.lossPercent?.toString()?.plus("%") ?: "Not tested"),color=Color.LightGray,fontSize=12.sp)
-     Text("Available RAM: "+device.ramAvailableMb+" MB · Display: "+device.refreshRate,color=Color.LightGray,fontSize=11.sp)
-    }
-   }
-   Text("FPS: No universal third-party FPS API · no fabricated readings",color=Color.Gray,fontSize=10.sp)
-   Spacer(Modifier.weight(1f))
-   Text("WINS MEDIATAMA • PERFORMANCE TOOLS",color=Color(0xFF607482),fontSize=10.sp,modifier=Modifier.align(Alignment.CenterHorizontally))
-  }
- }
 }
+
 @Composable
-private fun Metric(title:String,value:String,icon:androidx.compose.ui.graphics.vector.ImageVector,modifier:Modifier=Modifier) {
- Card(modifier,colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(16.dp)) {
-  Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-   Row(verticalAlignment=Alignment.CenterVertically) {
-    Icon(icon,null,tint=Cyan,modifier=Modifier.size(17.dp)); Spacer(Modifier.width(6.dp))
-    Text(title,color=Color.LightGray,fontSize=10.sp,letterSpacing=1.sp)
-   }
-   Text(value,color=Neon,fontSize=21.sp,fontWeight=FontWeight.Bold)
-  }
- }
+private fun Metric(
+    title: String,
+    value: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier
+) {
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, tint = Cyan, modifier = Modifier.size(17.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(title, color = Color.LightGray, fontSize = 10.sp, letterSpacing = 1.sp)
+            }
+            Text(value, color = Neon, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        }
+    }
 }
