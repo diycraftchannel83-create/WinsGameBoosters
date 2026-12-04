@@ -4,7 +4,7 @@ plugins {
 }
 android {
  namespace = "com.winsmediatama.winsgamebooster"
- compileSdk = 37
+ compileSdk = 36
  defaultConfig {
   applicationId = "com.winsmediatama.winsgamebooster"
   minSdk = 26
