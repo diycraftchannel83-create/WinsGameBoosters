@@ -18,7 +18,6 @@ android {
   targetCompatibility = JavaVersion.VERSION_17
  }
 }
-kotlin { jvmToolchain(17) }
 dependencies {
  val bom = platform("androidx.compose:compose-bom:2026.11.01")
  implementation(bom)
