@@ -220,7 +220,8 @@ fun WinsGameBoosterScreen() {
 
             Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("NETWORK STATUS", color = Neon, fontWeight = FontWeight.Bold)\n                    Text("Cloudflare TCP connection probe · not MLBB match ping", color = Color.Gray, fontSize = 10.sp)
+                    Text("NETWORK STATUS", color = Neon, fontWeight = FontWeight.Bold)
+                    Text("Cloudflare TCP connection probe · not MLBB match ping", color = Color.Gray, fontSize = 10.sp)
                     Text("Connection: " + network.connection, color = Color.White)
                     Text(
                         "TCP probe failure estimate: " + (network.lossPercent?.toString()?.plus("%") ?: "Not tested"),
