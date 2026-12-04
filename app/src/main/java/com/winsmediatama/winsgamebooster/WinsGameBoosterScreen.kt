@@ -5,7 +5,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
-import androidx.compose.foundation.background
+import androidx.core.content.ContextCompat\nimport androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -121,7 +121,7 @@ fun WinsGameBoosterScreen() {
                                 ).show()
                             } else {
                                 try {
-                                    context.startService(Intent(context, FloatingHudService::class.java))
+                                    ContextCompat.startForegroundService(context, Intent(context, FloatingHudService::class.java))
                                     Toast.makeText(context, "Floating HUD enabled. Tap the HUD to close it.", Toast.LENGTH_SHORT).show()
                                 } catch (_: Exception) {
                                     Toast.makeText(context, "Unable to start Floating HUD. Reopen the app and try again.", Toast.LENGTH_LONG).show()
