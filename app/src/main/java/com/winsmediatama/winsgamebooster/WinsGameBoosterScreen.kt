@@ -5,7 +5,8 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
-import androidx.core.content.ContextCompat\nimport androidx.compose.foundation.background
+import androidx.core.content.ContextCompat
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,7 +26,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch\nimport kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 private val Bg = Color(0xFF070D13)
 private val Panel = Color(0xFF101B25)
@@ -39,7 +41,24 @@ fun WinsGameBoosterScreen() {
     var network by remember { mutableStateOf(NetworkSnapshot(null, null, null, "Not tested")) }
     var device by remember { mutableStateOf(DeviceMonitor.read(context)) }
     var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("Ready to play") }\n    var session by remember { mutableStateOf(GamingSessionStore.state(context)) }\n\n    LaunchedEffect(Unit) {\n        while (true) {\n            device = DeviceMonitor.read(context)\n            session = GamingSessionStore.state(context)\n            delay(1000L)\n        }\n    }\n\n    LaunchedEffect(session.isRunning) {\n        while (session.isRunning) {\n            try { network = NetworkMonitor.measure(context) } catch (_: Exception) { }\n            session = GamingSessionStore.state(context)\n            delay(10_000L)\n        }\n    }
+    var message by remember { mutableStateOf("Ready to play") }
+    var session by remember { mutableStateOf(GamingSessionStore.state(context)) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            device = DeviceMonitor.read(context)
+            session = GamingSessionStore.state(context)
+            delay(1000L)
+        }
+    }
+
+    LaunchedEffect(session.isRunning) {
+        while (session.isRunning) {
+            try { network = NetworkMonitor.measure(context) } catch (_: Exception) { }
+            session = GamingSessionStore.state(context)
+            delay(10_000L)
+        }
+    }
 
     Surface(Modifier.fillMaxSize(), color = Bg) {
         Column(
