@@ -1,7 +1,7 @@
 package com.winsmediatama.winsgamebooster
-import android.content.Intent
+import android.content.Intent\nimport android.net.Uri\nimport android.provider.Settings\nimport android.widget.Toast\nimport android.os.Build
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
@@ -32,7 +32,7 @@ fun WinsGameBoosterScreen() {
  var busy by remember { mutableStateOf(false) }
  var message by remember { mutableStateOf("Ready to play") }
  Surface(Modifier.fillMaxSize(),color=Bg) {
-  Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)) {
+  Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)) {
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
     Column {
      Text("WINS",color=Neon,fontSize=26.sp,fontWeight=FontWeight.Black,letterSpacing=4.sp)
