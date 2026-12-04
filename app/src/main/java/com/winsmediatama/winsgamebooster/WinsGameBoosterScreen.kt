@@ -171,6 +171,14 @@ fun WinsGameBoosterScreen() {
                 }
             }
 
+            AntiLagPanel(
+                device = device,
+                network = network,
+                onNetworkSettings = { context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS)) },
+                onBatterySettings = { context.startActivity(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)) },
+                onDisplaySettings = { context.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }
+            )
+
             Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("GAMING SESSION", color = Neon, fontWeight = FontWeight.Bold)
@@ -266,6 +274,39 @@ private fun Metric(
                 Text(title, color = Color.LightGray, fontSize = 10.sp, letterSpacing = 1.sp)
             }
             Text(value, color = Neon, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+
+@Composable
+private fun AntiLagPanel(
+    device: DeviceSnapshot,
+    network: NetworkSnapshot,
+    onNetworkSettings: () -> Unit,
+    onBatterySettings: () -> Unit,
+    onDisplaySettings: () -> Unit
+) {
+    val advice = AntiLagEngine.evaluate(device, network)
+    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("ANTI LAG ASSISTANT", color = Neon, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                AssistChip(onClick = {}, label = { Text(advice.status, color = advice.color) })
+            }
+            Text(advice.summary, color = Color.White, fontWeight = FontWeight.SemiBold)
+            advice.tips.forEach { tip ->
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("•", color = Cyan)
+                    Text(tip, color = Color.LightGray, fontSize = 12.sp)
+                }
+            }
+            Text("Pengaturan dilakukan melalui menu Android. Aplikasi tidak mematikan proses lain atau mengubah clock CPU/GPU.", color = Color.Gray, fontSize = 10.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                OutlinedButton(onClick = onNetworkSettings, modifier = Modifier.weight(1f)) { Text("NETWORK", fontSize = 10.sp) }
+                OutlinedButton(onClick = onBatterySettings, modifier = Modifier.weight(1f)) { Text("BATTERY", fontSize = 10.sp) }
+                OutlinedButton(onClick = onDisplaySettings, modifier = Modifier.weight(1f)) { Text("DISPLAY", fontSize = 10.sp) }
+            }
         }
     }
 }
